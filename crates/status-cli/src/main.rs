@@ -54,7 +54,10 @@ mod tests {
     #[test]
     fn accepts_version_aliases_and_help() {
         assert_eq!(parse_command(&args(&["version"])), Ok(CliCommand::Version));
-        assert_eq!(parse_command(&args(&["--version"])), Ok(CliCommand::Version));
+        assert_eq!(
+            parse_command(&args(&["--version"])),
+            Ok(CliCommand::Version)
+        );
         assert_eq!(parse_command(&args(&["-V"])), Ok(CliCommand::Version));
         assert_eq!(parse_command(&args(&["--help"])), Ok(CliCommand::Help));
     }
