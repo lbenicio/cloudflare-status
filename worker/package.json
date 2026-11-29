@@ -10,6 +10,6 @@
     "start:dev": "wrangler dev --config wrangler-dev.toml --test-scheduled --persist-to ../.wrangler/state"
   },
   "devDependencies": {
-    "wrangler": "^4.166.0"
+    "wrangler": "^4.168.0"
   }
 }
