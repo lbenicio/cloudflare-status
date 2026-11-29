@@ -53,23 +53,21 @@ For local development and builds:
 
 ## Local development
 
-Start the page Worker from the repository root. Wrangler runs the Rust build hook and uses the local D1 database:
+Start the page Worker from the repository root. Wrangler runs the Rust build hook and uses local D1 storage:
 
 ```sh
-npx wrangler dev
+make dev-page
 ```
 
 Wrangler builds the Rust page Worker and serves it locally. The page reads D1 state from the local Wrangler database; an empty database shows the first-run status state.
 
-In another terminal, initialize the local monitor database and run the scheduled Worker:
+In another terminal, initialize local D1 migrations and start the scheduled Worker:
 
 ```sh
-cd worker
-npx wrangler d1 migrations apply status --local --config wrangler.toml
-npx wrangler dev --test-scheduled --config wrangler.toml --persist-to ../.wrangler/state
+make dev-monitor
 ```
 
-The monitor Worker uses Wrangler's scheduled-event development mode. Its local state is kept under the repository's ignored `.wrangler/` directory.
+The monitor Worker uses Wrangler's scheduled-event development mode. Its local D1 state is kept under the repository's ignored `.wrangler/state` directory. Use `make init-local-db` to apply migrations without starting the Worker.
 
 Useful checks:
 
@@ -131,6 +129,8 @@ Connect this repository to two Cloudflare Workers and set `main` as each Worker'
 | --- | --- | --- | --- |
 | Status page (`status`) | `/` | `bash scripts/build-page-worker.sh` | `npx wrangler deploy --no-bundle` |
 | Scheduled monitor (`status-worker`) | `/worker` | `bash ../scripts/build-monitor-worker.sh` | `npx wrangler d1 migrations apply status --remote --config wrangler.toml && npx wrangler deploy --config wrangler.toml --no-bundle` |
+
+For local builds, use `make build-page`, `make build-monitor`, or `make build-workers`. `make dev-page` and `make dev-monitor` start the Workers with Wrangler's local development runtime.
 
 The page and monitor build scripts compile their Rust crates with `worker-build`. Wrangler reads the D1 database UUID and `DB` binding from the checked-in config; builds do not need to list D1 databases. Cloudflare Workers Builds still needs deployment credentials, and the monitor deployment identity must be allowed to apply D1 migrations and deploy that Worker.
 
