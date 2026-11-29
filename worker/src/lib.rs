@@ -1,6 +1,5 @@
 #![allow(unused_must_use)]
 
-use futures_timer::Delay;
 use futures_util::future::{select, Either};
 use futures_util::FutureExt;
 use serde::{Deserialize, Serialize};
@@ -10,8 +9,8 @@ use status_core::{
 use std::time::Duration;
 use wasm_bindgen::JsValue;
 use worker::{
-    console_error, console_log, event, AbortController, CacheMode, Env, Fetch, Headers, Method,
-    Request, RequestInit, Result, ScheduleContext, ScheduledEvent, SecureTransport, Socket,
+    console_error, console_log, event, AbortController, CacheMode, Delay, Env, Fetch, Headers,
+    Method, Request, RequestInit, Result, ScheduleContext, ScheduledEvent, SecureTransport, Socket,
 };
 
 const CONFIG_JSON: &str = include_str!("../../config/status.json");
@@ -191,7 +190,7 @@ async fn write_state(db: &worker::D1Database, state: &MonitorState) -> Result<()
                 );
                 last_error = Some(error);
                 if attempt + 1 < WRITE_RETRIES {
-                    Delay::new(Duration::from_millis(150 * (1 << attempt))).await;
+                    Delay::from(Duration::from_millis(150 * (1 << attempt))).await;
                 }
             }
         }
@@ -267,7 +266,7 @@ async fn check_http(monitor: &MonitorConfig) -> MonitorResult {
     }
     .fuse();
     futures_util::pin_mut!(request_future);
-    let timer = Delay::new(Duration::from_millis(monitor.timeout_ms() as u64)).fuse();
+    let timer = Delay::from(Duration::from_millis(monitor.timeout_ms() as u64)).fuse();
     futures_util::pin_mut!(timer);
     let (status, body) = match select(request_future, timer).await {
         Either::Left((Ok(response), _)) => response,
@@ -333,7 +332,7 @@ async fn check_tcp(monitor: &MonitorConfig) -> MonitorResult {
     let open_result = {
         let opened = socket.opened().fuse();
         futures_util::pin_mut!(opened);
-        let timer = Delay::new(Duration::from_millis(monitor.timeout_ms() as u64)).fuse();
+        let timer = Delay::from(Duration::from_millis(monitor.timeout_ms() as u64)).fuse();
         futures_util::pin_mut!(timer);
         match select(opened, timer).await {
             Either::Left((Ok(_info), _)) => Ok(elapsed_millis(started)),
@@ -554,7 +553,7 @@ async fn cloudflare_api_get<T: for<'de> Deserialize<'de>>(
     }
     .fuse();
     futures_util::pin_mut!(future);
-    let timer = Delay::new(Duration::from_millis(timeout_ms as u64)).fuse();
+    let timer = Delay::from(Duration::from_millis(timeout_ms as u64)).fuse();
     futures_util::pin_mut!(timer);
     match select(future, timer).await {
         Either::Left((response, _)) => response,
@@ -720,7 +719,7 @@ async fn send_apprise(server: &str, payload: &ApprisePayload<'_>) -> Result<()> 
     let fetch = Fetch::Request(request);
     let future = fetch.send_with_signal(&signal).fuse();
     futures_util::pin_mut!(future);
-    let timer = Delay::new(Duration::from_secs(5)).fuse();
+    let timer = Delay::from(Duration::from_secs(5)).fuse();
     futures_util::pin_mut!(timer);
     match select(future, timer).await {
         Either::Left((Ok(response), _)) if (200..=299).contains(&response.status_code()) => Ok(()),

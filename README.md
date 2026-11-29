@@ -127,8 +127,8 @@ Connect this repository to two Cloudflare Workers and set `main` as each Worker'
 
 | Worker | Base directory | Build command | Deploy command |
 | --- | --- | --- | --- |
-| Status page (`status`) | `/` | `bash scripts/build-page-worker.sh` | `npx wrangler deploy --no-bundle` |
-| Scheduled monitor (`status-worker`) | `/worker` | `bash ../scripts/build-monitor-worker.sh` | `npx wrangler d1 migrations apply status --remote --config wrangler.toml && npx wrangler deploy --config wrangler.toml --no-bundle` |
+| Status page (`status`) | `/` | `bash scripts/build-page-worker.sh` | `npx wrangler deploy` |
+| Scheduled monitor (`status-worker`) | `/worker` | `bash ../scripts/build-monitor-worker.sh` | `npx wrangler d1 migrations apply status --remote --config wrangler.toml && npx wrangler deploy --config wrangler.toml` |
 
 For local builds, use `make build-page`, `make build-monitor`, or `make build-workers`. `make dev-page` and `make dev-monitor` start the Workers with Wrangler's local development runtime.
 
@@ -142,7 +142,7 @@ The Rust build script installs the `wasm32-unknown-unknown` target and `worker-b
 
 ```sh
 bash scripts/build-page-worker.sh
-npx wrangler deploy --no-bundle
+npx wrangler deploy
 ```
 
 For the scheduled Worker, run these commands from `worker/`:
@@ -150,7 +150,7 @@ For the scheduled Worker, run these commands from `worker/`:
 ```sh
 bash ../scripts/build-monitor-worker.sh
 npx wrangler d1 migrations apply status --remote --config wrangler.toml
-npx wrangler deploy --config wrangler.toml --no-bundle
+npx wrangler deploy --config wrangler.toml
 ```
 
 Wrangler must be authenticated to the intended account. Verify the account, Worker name, route, and D1 database before deploying.

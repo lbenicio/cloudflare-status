@@ -13,7 +13,9 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Switched the scheduled monitor to Cloudflare's Worker-native timer, avoiding the unsupported native `Instant::now()` implementation in WebAssembly.
 - Removed the custom Node.js D1 lookup; each Worker now builds from its own Cloudflare build command and uses the D1 binding configured in Wrangler.
+- Updated Rust Worker deployment commands to let Wrangler bundle the generated modules required by the `worker-build` output.
 - Reused the shared Rust Worker build helper from both page and monitor build scripts, and removed obsolete npm Dependabot entries.
 - Enabled `global_fetch_strictly_public` for the scheduled monitor so same-zone checks follow public Cloudflare routing.
 - Converted the page Worker Wrangler configuration from JSONC to TOML.
