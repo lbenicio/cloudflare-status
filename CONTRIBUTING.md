@@ -1,23 +1,21 @@
 # Contributing
 
-Thanks for considering a contribution.
-
-Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). To report a security vulnerability, use the private reporting instructions in [SECURITY.md](SECURITY.md) rather than opening a public issue.
+Thanks for considering a contribution. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues privately using [SECURITY.md](SECURITY.md), not a public issue.
 
 ## Before opening a pull request
 
-- Keep monitor targets and status-page content intentional; these settings may become public.
-- Do not commit API tokens, notification URLs containing credentials, local environment files, Terraform state, or private endpoints.
-- Keep Cloudflare credentials in Cloudflare Worker secrets or Workers Builds settings, as described in [CLOUDFLARE_BUILDS.md](CLOUDFLARE_BUILDS.md).
-- Run the relevant checks locally:
+- Keep monitor targets and page content intentional; they can be public.
+- Do not commit API tokens, Apprise recipient URLs, environment files, Terraform state, private endpoints, or credentials in request headers and bodies.
+- Keep Cloudflare credentials in Workers Builds settings or Worker runtime secrets as described in [CLOUDFLARE_BUILDS.md](CLOUDFLARE_BUILDS.md).
+- Run relevant checks from the repository root:
 
   ```sh
-  npm ci
-  npm ci --prefix worker
-  npm run test
-  npm --prefix worker run typecheck
+  cargo fmt --all -- --check
+  cargo clippy --workspace --all-targets -- -D warnings
+  cargo test --workspace --locked
+  cargo check --workspace --target wasm32-unknown-unknown
   ```
 
-- Format TypeScript and configuration changes with `npm run fmt:format` and fix lint issues with `npm run fmt:lint`.
+- Use `cargo fmt --all` to apply formatting. `cargo clippy --workspace --all-targets -- -D warnings` reports lint issues.
 
-The repository contains two Workers. Changes to shared monitor configuration or D1 state may affect both the status page Worker and the scheduled monitor Worker; review both deployment configs when changing their bindings or build behavior.
+The repository has two Rust Workers and a shared state crate. Changes to `config/status.json`, `crates/status-core/`, or D1 state affect both Workers and should be reviewed with both build paths in mind. The previous Next.js implementation is archived under `legacy/nextjs`; do not add active features there.

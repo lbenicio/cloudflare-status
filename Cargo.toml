@@ -1,0 +1,16 @@
+[workspace]
+members = ["crates/status-core", "page", "worker"]
+resolver = "2"
+
+[workspace.package]
+version = "0.2.0"
+edition = "2021"
+license = "GPL-3.0-only"
+publish = false
+
+[profile.release]
+lto = true
+opt-level = "s"
+codegen-units = 1
+strip = false
+

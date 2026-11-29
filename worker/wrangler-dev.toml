@@ -1,12 +1,18 @@
-name = "uptimeflare_worker"
-main = "src/index.ts"
+name = "uptimeflare_worker_dev"
+main = "build/worker/shim.mjs"
 compatibility_date = "2026-11-14"
-compatibility_flags = ["nodejs_compat"]
 workers_dev = false
 preview_urls = false
+
+[build]
+command = "bash ../scripts/build-monitor-worker.sh"
+watch_dir = ["src", "../crates/status-core", "../config", "../scripts"]
 
 [[d1_databases]]
 binding = "UPTIMEFLARE_DB"
 database_name = "uptimeflare_state"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
+
+[triggers]
+crons = ["* * * * *"]

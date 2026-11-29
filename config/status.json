@@ -1,0 +1,119 @@
+{
+  "page": {
+    "title": "lbenicio status page",
+    "links": [
+      { "link": "https://github.com/lbenicio", "label": "GitHub" },
+      { "link": "https://blog.lbenicio.dev", "label": "Blog" },
+      { "link": "mailto:hi@lbenicio.dev", "label": "Email Me", "highlight": true }
+    ]
+  },
+  "stateWriteCooldownMinutes": 3,
+  "monitors": [
+    {
+      "id": "homepage",
+      "name": "About me",
+      "method": "GET",
+      "target": "https://lbenicio.dev",
+      "certificateExpiryWarningDays": 30,
+      "certificateZoneName": "lbenicio.dev",
+      "tooltip": "My personal website homepage",
+      "statusPageLink": "https://lbenicio.dev",
+      "expectedCodes": [200],
+      "timeout": 10000,
+      "headers": { "User-Agent": "Uptimeflare" }
+    },
+    {
+      "id": "blog",
+      "name": "Blog",
+      "method": "GET",
+      "target": "https://blog.lbenicio.dev",
+      "certificateExpiryWarningDays": 30,
+      "certificateZoneName": "lbenicio.dev",
+      "tooltip": "My personal blog",
+      "statusPageLink": "https://blog.lbenicio.dev",
+      "expectedCodes": [200],
+      "timeout": 10000,
+      "headers": { "User-Agent": "Uptimeflare" }
+    },
+    {
+      "id": "newsletter",
+      "name": "Newsletter",
+      "method": "GET",
+      "target": "https://newsletter.lbenicio.dev",
+      "certificateExpiryWarningDays": 30,
+      "certificateZoneName": "lbenicio.dev",
+      "tooltip": "Sign up for my personal newsletter",
+      "statusPageLink": "https://newsletter.lbenicio.dev",
+      "expectedCodes": [200],
+      "timeout": 10000,
+      "headers": { "User-Agent": "Uptimeflare" }
+    },
+    {
+      "id": "pgp",
+      "name": "PGP",
+      "method": "GET",
+      "target": "https://pgp.lbenicio.dev",
+      "certificateExpiryWarningDays": 30,
+      "certificateZoneName": "lbenicio.dev",
+      "tooltip": "My personal PGP key",
+      "statusPageLink": "https://pgp.lbenicio.dev",
+      "expectedCodes": [200],
+      "timeout": 10000,
+      "headers": { "User-Agent": "Uptimeflare" }
+    },
+    {
+      "id": "socials",
+      "name": "Socials",
+      "method": "GET",
+      "target": "https://socials.lbenicio.dev",
+      "certificateExpiryWarningDays": 30,
+      "certificateZoneName": "lbenicio.dev",
+      "tooltip": "My social networks links",
+      "statusPageLink": "https://socials.lbenicio.dev",
+      "expectedCodes": [200],
+      "timeout": 10000,
+      "headers": { "User-Agent": "Uptimeflare" }
+    },
+    {
+      "id": "apps",
+      "name": "Applications",
+      "method": "GET",
+      "target": "https://apps.lbenicio.dev",
+      "certificateExpiryWarningDays": 30,
+      "certificateZoneName": "lbenicio.dev",
+      "tooltip": "My application advertisement page.",
+      "statusPageLink": "https://apps.lbenicio.dev",
+      "expectedCodes": [200],
+      "timeout": 10000,
+      "headers": { "User-Agent": "Uptimeflare" }
+    },
+    {
+      "id": "helm",
+      "name": "Helm repository",
+      "method": "GET",
+      "target": "https://helm.lbenicio.dev",
+      "certificateExpiryWarningDays": 30,
+      "certificateZoneName": "lbenicio.dev",
+      "tooltip": "Helm repository for distributing artifacts for Kubernetes projects",
+      "statusPageLink": "https://helm.lbenicio.dev",
+      "expectedCodes": [200],
+      "timeout": 10000,
+      "headers": { "User-Agent": "Uptimeflare" }
+    },
+    {
+      "id": "legal",
+      "name": "Legal documents",
+      "method": "GET",
+      "target": "https://legal.lbenicio.dev",
+      "certificateExpiryWarningDays": 30,
+      "certificateZoneName": "lbenicio.dev",
+      "tooltip": "Legal documents repository",
+      "statusPageLink": "https://legal.lbenicio.dev",
+      "expectedCodes": [200],
+      "timeout": 10000,
+      "headers": { "User-Agent": "Uptimeflare" }
+    }
+  ],
+  "notification": null,
+  "maintenances": []
+}

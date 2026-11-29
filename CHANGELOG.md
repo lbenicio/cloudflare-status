@@ -1,27 +1,24 @@
 # Changelog
 
-All notable changes to this project are documented in this file.
+All notable changes to this project are documented here.
 
-This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [0.1.2] - 2026-11-24
-
-### Added
-
-- Added this changelog and public deployment and contribution guidance.
-- Added support for optional, deployer-owned Umami analytics configuration.
-- Licensed the project under the GNU General Public License v3.0.
+## [0.2.0] - 2026-11-29
 
 ### Changed
 
-- Resolved the D1 database UUID by name through Wrangler during Cloudflare builds, removing the separate `UPTIMEFLARE_D1_DATABASE_ID` build variable.
-- Restricted automatic pull request merges to Dependabot and reduced workflow token permissions.
-- Documented the optional runtime Cloudflare API secret used for edge-certificate checks.
-- Expanded ignore rules for local environment files, Terraform variable files, and private keys.
+- Replaced the active Next.js page and TypeScript scheduled monitor with two Rust Cloudflare Workers sharing a Rust state and configuration crate.
+- Kept the D1 status-state JSON shape compatible with the existing database so deployment does not require a data migration.
+- Moved active public monitor and page settings into `config/status.json`.
+- Archived the former Next.js app and its tests under `legacy/nextjs`; Cloudflare now builds the Rust page and scheduled monitor.
+- Switched the page's CSS, JavaScript, and favicon delivery to the Workers static-assets binding.
 
-### Fixed
+### Added
 
-- Disabled the repository owner's analytics property by default so other deployments do not send visitor events to it.
+- Added server-rendered status page and `/api/data` and `/health` endpoints in Rust.
+- Added Rust scheduled checks for HTTP, HTTPS, TCP, response keywords, latency history, D1 retry, maintenance suppression, Apprise alerts, and Cloudflare edge-certificate expiry.
+- Added zone-level certificate metadata caching for each scheduled invocation and persistent incident-notification state to support grace periods and recovery notifications.
+- Added a Cargo workspace, Rust CI, Cargo Dependabot updates, and Cloudflare Workers Builds instructions.

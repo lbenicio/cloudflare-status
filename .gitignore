@@ -1,55 +1,35 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
-/node_modules
-/.pnp
-.pnp.js
-
-# testing
-/coverage
-
-# next.js
+# Dependencies and generated build output
+**/node_modules/
+/target/
+/build/
+/page/build/
+/worker/build/
+/coverage/
 /.next/
-/out/
+/.open-next/
+/.vercel/
 
-# production
-/build
-
-# misc
+# Local files and credentials
 .DS_Store
 *.pem
 *.key
 *.p12
 *.pfx
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# local environment files
 .env
 .env.*
 !.env.example
+.dev.vars*
+!.dev.vars.example
 
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
-.terraform/
+# Wrangler and local Cloudflare state
+/.wrangler/
+**/.wrangler/
+/.terraform/
 terraform.tfstate*
 *.tfvars
 *.tfvars.json
 
-/.wrangler
-
-# OpenNext
-.open-next
-
-# wrangler files
-.wrangler
-.dev.vars*
-!.dev.vars.example
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
