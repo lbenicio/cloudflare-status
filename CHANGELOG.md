@@ -14,6 +14,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Removed the custom Node.js D1 lookup; each Worker now builds from its own Cloudflare build command and uses the D1 binding configured in Wrangler.
 - Reused the shared Rust Worker build helper from both page and monitor build scripts, and removed obsolete npm Dependabot entries.
+- Enabled `global_fetch_strictly_public` for the scheduled monitor so same-zone checks follow public Cloudflare routing.
 
 ## [0.2.0] - 2026-11-29
 

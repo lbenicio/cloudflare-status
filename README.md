@@ -119,6 +119,8 @@ Secrets belong to the monitor Worker runtime. They are separate from Cloudflare 
 
 The checked-in setup uses a Cloudflare D1 database and state table named `status`, plus the custom page domain `status.lbenicio.dev`. The Cloudflare Worker names are `status` and `status-worker`. Default `workers.dev` and preview URLs are disabled in both checked-in Wrangler configs. The monitor Worker has no public route.
 
+The scheduled monitor enables `global_fetch_strictly_public` so checks to public hosts in the same Cloudflare zone follow the public edge routing and security path.
+
 Create the D1 database named `status` before building or deploying. Configure its name and UUID in both Wrangler configs. The UUID identifies the Cloudflare resource; it is not an API credential. Keep API tokens in Cloudflare's build settings or Worker secrets.
 
 ### Cloudflare Workers Builds
