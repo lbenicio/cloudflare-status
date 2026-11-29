@@ -28,7 +28,7 @@ flowchart LR
 
 | Worker | Responsibility | Wrangler config |
 | --- | --- | --- |
-| `status` | Serves `/`, `/api/data`, and `/health`. | [`wrangler.jsonc`](wrangler.jsonc) |
+| `status` | Serves `/`, `/api/data`, and `/health`. | [`wrangler.toml`](wrangler.toml) |
 | `status-worker` | Performs checks, updates D1, and sends configured notifications. | [`worker/wrangler.toml`](worker/wrangler.toml) |
 
 Both Workers use the `DB` D1 binding. The page Worker serves CSS and JavaScript through its `ASSETS` binding. The old Next.js implementation remains under [`legacy/nextjs`](legacy/nextjs) for migration reference and is not built or deployed.
