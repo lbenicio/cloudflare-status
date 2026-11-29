@@ -6,6 +6,14 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Added the Rust `status-cli` version command, with `version` and `--version` aliases, plus a `make version` target.
+
+### Changed
+
+- Removed the custom Node.js D1 lookup; each Worker now builds from its own Cloudflare build command and uses the D1 binding configured in Wrangler.
+- Reused the shared Rust Worker build helper from both page and monitor build scripts, and removed obsolete npm Dependabot entries.
 
 ## [0.2.0] - 2026-11-29
 
