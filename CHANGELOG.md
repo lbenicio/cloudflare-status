@@ -16,6 +16,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Reused the shared Rust Worker build helper from both page and monitor build scripts, and removed obsolete npm Dependabot entries.
 - Enabled `global_fetch_strictly_public` for the scheduled monitor so same-zone checks follow public Cloudflare routing.
 - Converted the page Worker Wrangler configuration from JSONC to TOML.
+- Updated the page Worker to serve CSS, JavaScript, and the favicon from the `public/assets/` subdirectories.
 
 ## [0.2.0] - 2026-11-29
 

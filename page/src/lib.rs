@@ -22,7 +22,13 @@ pub async fn fetch(request: Request, env: Env, _ctx: Context) -> Result<Response
         return response("Method not allowed", 405, "text/plain; charset=utf-8");
     }
 
-    if ["/app.css", "/app.js", "/favicon.ico"].contains(&path.as_str()) {
+    if [
+        "/assets/css/app.css",
+        "/assets/js/app.js",
+        "/assets/favicon/favicon.ico",
+    ]
+    .contains(&path.as_str())
+    {
         return serve_asset(&env, &path).await;
     }
 
@@ -120,7 +126,7 @@ fn render_page(config: &Config, state: Option<&MonitorState>, now: i64) -> Strin
     let mut html = String::with_capacity(64_000);
     html.push_str("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta name=\"color-scheme\" content=\"light dark\"><meta name=\"description\" content=\"Live service status and recent availability history.\"><title>");
     escape_into(&mut html, title);
-    html.push_str("</title><link rel=\"icon\" href=\"/favicon.ico\"><link rel=\"stylesheet\" href=\"/app.css\"><script defer src=\"/app.js\"></script></head><body><a class=\"skip-link\" href=\"#services\">Skip to services</a><div class=\"shell\"><header class=\"topbar\"><a class=\"brand\" href=\"/\" aria-label=\"Status home\"><span class=\"brand-mark\" aria-hidden=\"true\">C</span><span>CLOUDFLARE STATUS</span></a><nav class=\"nav\" aria-label=\"Page links\">");
+    html.push_str("</title><link rel=\"icon\" href=\"/assets/favicon/favicon.ico\"><link rel=\"stylesheet\" href=\"/assets/css/app.css\"><script defer src=\"/assets/js/app.js\"></script></head><body><a class=\"skip-link\" href=\"#services\">Skip to services</a><div class=\"shell\"><header class=\"topbar\"><a class=\"brand\" href=\"/\" aria-label=\"Status home\"><span class=\"brand-mark\" aria-hidden=\"true\">C</span><span>CLOUDFLARE STATUS</span></a><nav class=\"nav\" aria-label=\"Page links\">");
     for link in &config.page.links {
         if !safe_link(&link.link) {
             continue;
@@ -592,7 +598,9 @@ mod tests {
         let html = render_page(&config, Some(&state), 100);
         assert!(html.contains("About me"));
         assert!(html.contains("Waiting for monitor data"));
-        assert!(html.contains("/app.css"));
+        assert!(html.contains("/assets/css/app.css"));
+        assert!(html.contains("/assets/js/app.js"));
+        assert!(html.contains("/assets/favicon/favicon.ico"));
     }
 
     #[test]
