@@ -31,7 +31,7 @@ flowchart LR
 | `status` | Serves `/`, `/api/data`, and `/health`. | [`wrangler.jsonc`](wrangler.jsonc) |
 | `status-worker` | Performs checks, updates D1, and sends configured notifications. | [`worker/wrangler.toml`](worker/wrangler.toml) |
 
-Both Workers use the `UPTIMEFLARE_DB` D1 binding. The page Worker serves CSS and JavaScript through its `ASSETS` binding. The old Next.js implementation remains under [`legacy/nextjs`](legacy/nextjs) for migration reference and is not built or deployed.
+Both Workers use the `DB` D1 binding. The page Worker serves CSS and JavaScript through its `ASSETS` binding. The old Next.js implementation remains under [`legacy/nextjs`](legacy/nextjs) for migration reference and is not built or deployed.
 
 ## Repository layout
 
@@ -49,15 +49,14 @@ For local development and builds:
 - Rust stable with the `wasm32-unknown-unknown` target.
 - `worker-build` 0.9.0. The build scripts install Rust and this tool when missing.
 - Node.js 22 and npm 10.9.2 for Wrangler.
-- Wrangler authentication for remote D1 discovery and Cloudflare deployment. Local development uses Wrangler's local D1 storage.
+- Wrangler authentication for Cloudflare deployment. Local development uses Wrangler's local D1 storage.
 
 ## Local development
 
-Install the Wrangler CLI dependency and start the page Worker:
+Start the page Worker from the repository root. Wrangler runs the Rust build hook and uses the local D1 database:
 
 ```sh
-npm ci
-npm run start:dev
+npx wrangler dev
 ```
 
 Wrangler builds the Rust page Worker and serves it locally. The page reads D1 state from the local Wrangler database; an empty database shows the first-run status state.
@@ -66,9 +65,8 @@ In another terminal, initialize the local monitor database and run the scheduled
 
 ```sh
 cd worker
-npm ci
-npx wrangler d1 migrations apply uptimeflare_state --local --config wrangler-dev.toml
-npm run start:dev
+npx wrangler d1 migrations apply status --local --config wrangler.toml
+npx wrangler dev --test-scheduled --config wrangler.toml --persist-to ../.wrangler/state
 ```
 
 The monitor Worker uses Wrangler's scheduled-event development mode. Its local state is kept under the repository's ignored `.wrangler/` directory.
@@ -77,12 +75,12 @@ Useful checks:
 
 ```sh
 cargo fmt --all -- --check
-cargo clippy --workspace --all-targets -- -D warnings
+cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
-cargo check --workspace --target wasm32-unknown-unknown
+cargo check --workspace --exclude status-cli --target wasm32-unknown-unknown --locked
 ```
 
-`npm run fmt:format` applies Rust formatting. `npm run fmt:lint` runs Clippy. `npm run test` runs workspace unit tests. `npm run check:wasm` verifies both Worker crates for the Cloudflare WebAssembly target.
+Run `cargo fmt --all` to apply Rust formatting. The WebAssembly check excludes `status-cli`, which is a host-only utility; it validates both Worker crates and their shared library.
 
 ## Configure the page and monitors
 
@@ -119,9 +117,9 @@ Secrets belong to the monitor Worker runtime. They are separate from Cloudflare 
 
 ## Cloudflare setup and deployment
 
-The checked-in setup uses the existing Cloudflare D1 database named `uptimeflare_state` and the custom page domain `status.lbenicio.dev`. The database and table names stay unchanged to preserve stored history; the Cloudflare Worker names are `status` and `status-worker`. Default `workers.dev` and preview URLs are disabled in production and development Wrangler configs. The monitor Worker has no public route.
+The checked-in setup uses a Cloudflare D1 database and state table named `status`, plus the custom page domain `status.lbenicio.dev`. The Cloudflare Worker names are `status` and `status-worker`. Default `workers.dev` and preview URLs are disabled in both checked-in Wrangler configs. The monitor Worker has no public route.
 
-Create the D1 database named `uptimeflare_state` in the Cloudflare dashboard or with Wrangler before building the Workers. Keep the returned database ID out of committed files; the build helper discovers it from the database name.
+Create the D1 database named `status` before building or deploying. Configure its name and UUID in both Wrangler configs. The UUID identifies the Cloudflare resource; it is not an API credential. Keep API tokens in Cloudflare's build settings or Worker secrets.
 
 ### Cloudflare Workers Builds
 
@@ -129,10 +127,10 @@ Connect this repository to two Cloudflare Workers and set `main` as each Worker'
 
 | Worker | Base directory | Build command | Deploy command |
 | --- | --- | --- | --- |
-| Status page (`status`) | `/` | `npm run cf:build` | `npm run cf:deploy:built` |
-| Scheduled monitor (`status-worker`) | `/worker` | `npm run cf:build` | `npm run cf:deploy:built` |
+| Status page (`status`) | `/` | `bash scripts/build-page-worker.sh` | `npx wrangler deploy --no-bundle` |
+| Scheduled monitor (`status-worker`) | `/worker` | `bash ../scripts/build-monitor-worker.sh` | `npx wrangler d1 migrations apply status --remote --config wrangler.toml && npx wrangler deploy --config wrangler.toml --no-bundle` |
 
-The page build discovers the D1 UUID by database name, then compiles the `page` crate with `worker-build`. The monitor build does the same discovery and compiles the `worker` crate. The monitor deploy command applies pending D1 migrations before deployment. Each build needs authenticated Wrangler access that can list the target D1 database; the monitor deployment identity must also be allowed to apply D1 migrations and deploy that Worker.
+The page and monitor build scripts compile their Rust crates with `worker-build`. Wrangler reads the D1 database UUID and `DB` binding from the checked-in config; builds do not need to list D1 databases. Cloudflare Workers Builds still needs deployment credentials, and the monitor deployment identity must be allowed to apply D1 migrations and deploy that Worker.
 
 Cloudflare Workers Builds controls these deployments; GitHub Actions in this repository only runs checks and does not create GitHub Environment deployment records. Disable Preview Builds unless they use isolated D1 resources. Keep `workers_dev` and `preview_urls` disabled so the page is served only on its custom domain.
 
@@ -141,12 +139,21 @@ The Rust build script installs the `wasm32-unknown-unknown` target and `worker-b
 ### Deploying with Wrangler locally
 
 ```sh
-npm ci
-npm run cf:build
-npm run cf:deploy:built
+bash scripts/build-page-worker.sh
+npx wrangler deploy --no-bundle
 ```
 
-For the scheduled Worker, run the same commands from `worker/`. Wrangler must be authenticated to the intended account. Verify the account, Worker name, route, and D1 database before deploying.
+For the scheduled Worker, run these commands from `worker/`:
+
+```sh
+bash ../scripts/build-monitor-worker.sh
+npx wrangler d1 migrations apply status --remote --config wrangler.toml
+npx wrangler deploy --config wrangler.toml --no-bundle
+```
+
+Wrangler must be authenticated to the intended account. Verify the account, Worker name, route, and D1 database before deploying.
+
+Show the workspace version with `make version`, `cargo run --locked --package status-cli -- version`, or `cargo run --locked --package status-cli -- --version`. After building the utility, `target/release/status-cli --version` prints the CLI name and version.
 
 ## Status API
 
@@ -156,7 +163,7 @@ For the scheduled Worker, run the same commands from `worker/`. Wrangler must be
 
 ## CI and dependency updates
 
-GitHub Actions runs Rust formatting, Clippy, native unit tests, WebAssembly checks, and Codecov coverage. These workflows validate code only; Cloudflare Workers Builds performs deployment. Dependabot updates Cargo dependencies, Wrangler packages, GitHub Actions, and Terraform providers.
+GitHub Actions runs Rust formatting, Clippy, native unit tests, WebAssembly checks, and Codecov coverage. These workflows validate code only; Cloudflare Workers Builds performs deployment. Dependabot updates Cargo dependencies and GitHub Actions.
 
 ## Security and privacy
 

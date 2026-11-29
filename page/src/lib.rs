@@ -51,9 +51,9 @@ fn load_config() -> Config {
 }
 
 async fn load_state(env: &Env) -> Result<Option<MonitorState>> {
-    let db = env.d1("UPTIMEFLARE_DB")?;
+    let db = env.d1("DB")?;
     let row = db
-        .prepare("SELECT state_json FROM uptimeflare_state WHERE id = ?1")
+        .prepare("SELECT state_json FROM status WHERE id = ?1")
         .bind(&[wasm_bindgen::JsValue::from_f64(1.0)])?
         .first::<StateRow>(None)
         .await?;

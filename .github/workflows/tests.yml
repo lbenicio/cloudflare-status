@@ -36,7 +36,7 @@ jobs:
       - name: Run Clippy
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Check Cloudflare Worker target
-        run: cargo check --workspace --target wasm32-unknown-unknown --locked
+        run: cargo check --workspace --exclude status-cli --target wasm32-unknown-unknown --locked
       - name: Summarize
         if: always()
         run: |

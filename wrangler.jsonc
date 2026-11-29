@@ -35,9 +35,9 @@
   },
   "d1_databases": [
     {
-      "binding": "UPTIMEFLARE_DB",
-      "database_name": "uptimeflare_state",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "binding": "DB",
+      "database_name": "status",
+      "database_id": "b5263c05-3ff6-41be-83b4-83e329cc258c",
       "migrations_dir": "worker/migrations"
     }
   ]

@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS uptimeflare_state (
+CREATE TABLE IF NOT EXISTS status (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   state_json TEXT NOT NULL,
   updated_at INTEGER NOT NULL

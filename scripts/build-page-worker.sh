@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-node scripts/set-wrangler-d1-id.mjs
-bash scripts/build-rust-worker.sh page
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+
+bash "$repo_root/scripts/build-rust-worker.sh" "$repo_root/page"

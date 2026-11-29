@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/status-core", "page", "worker"]
+members = ["crates/status-cli", "crates/status-core", "page", "worker"]
 resolver = "2"
 
 [workspace.package]

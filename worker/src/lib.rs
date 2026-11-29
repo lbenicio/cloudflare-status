@@ -95,7 +95,7 @@ pub async fn scheduled(_event: ScheduledEvent, env: Env, _context: ScheduleConte
         .map_err(|error| worker::Error::RustError(format!("invalid status config: {error}")))?;
     let location = worker_location().await.unwrap_or_else(|| "UNK".to_string());
     let now = now_seconds();
-    let db = env.d1("UPTIMEFLARE_DB")?;
+    let db = env.d1("DB")?;
     let mut state = read_state(&db).await?;
     let had_state = state.last_update > 0;
     let monitors_missing_data = config.monitors.iter().any(|monitor| {
@@ -152,7 +152,7 @@ pub async fn scheduled(_event: ScheduledEvent, env: Env, _context: ScheduleConte
 
 async fn read_state(db: &worker::D1Database) -> Result<MonitorState> {
     let row = db
-        .prepare("SELECT state_json FROM uptimeflare_state WHERE id = ?1")
+        .prepare("SELECT state_json FROM status WHERE id = ?1")
         .bind(&[JsValue::from_f64(STATE_ROW_ID)])?
         .first::<StateRow>(None)
         .await?;
@@ -170,9 +170,9 @@ async fn write_state(db: &worker::D1Database, state: &MonitorState) -> Result<()
     for attempt in 0..WRITE_RETRIES {
         let result = db
             .prepare(
-                "INSERT INTO uptimeflare_state (id, state_json, updated_at) VALUES (?1, ?2, ?3) \
+                "INSERT INTO status (id, state_json, updated_at) VALUES (?1, ?2, ?3) \
                  ON CONFLICT(id) DO UPDATE SET state_json = excluded.state_json, updated_at = excluded.updated_at \
-                 WHERE excluded.updated_at > uptimeflare_state.updated_at",
+                 WHERE excluded.updated_at > status.updated_at",
             )
             .bind(&[
                 JsValue::from_f64(STATE_ROW_ID),
