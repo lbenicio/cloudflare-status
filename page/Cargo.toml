@@ -1,5 +1,5 @@
 [package]
-name = "uptimeflare-page"
+name = "cloudflare-status"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

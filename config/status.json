@@ -20,7 +20,7 @@
       "statusPageLink": "https://lbenicio.dev",
       "expectedCodes": [200],
       "timeout": 10000,
-      "headers": { "User-Agent": "Uptimeflare" }
+      "headers": { "User-Agent": "Cloudflare-Status" }
     },
     {
       "id": "blog",
@@ -33,7 +33,7 @@
       "statusPageLink": "https://blog.lbenicio.dev",
       "expectedCodes": [200],
       "timeout": 10000,
-      "headers": { "User-Agent": "Uptimeflare" }
+      "headers": { "User-Agent": "Cloudflare-Status" }
     },
     {
       "id": "newsletter",
@@ -46,7 +46,7 @@
       "statusPageLink": "https://newsletter.lbenicio.dev",
       "expectedCodes": [200],
       "timeout": 10000,
-      "headers": { "User-Agent": "Uptimeflare" }
+      "headers": { "User-Agent": "Cloudflare-Status" }
     },
     {
       "id": "pgp",
@@ -59,7 +59,7 @@
       "statusPageLink": "https://pgp.lbenicio.dev",
       "expectedCodes": [200],
       "timeout": 10000,
-      "headers": { "User-Agent": "Uptimeflare" }
+      "headers": { "User-Agent": "Cloudflare-Status" }
     },
     {
       "id": "socials",
@@ -72,7 +72,7 @@
       "statusPageLink": "https://socials.lbenicio.dev",
       "expectedCodes": [200],
       "timeout": 10000,
-      "headers": { "User-Agent": "Uptimeflare" }
+      "headers": { "User-Agent": "Cloudflare-Status" }
     },
     {
       "id": "apps",
@@ -85,7 +85,7 @@
       "statusPageLink": "https://apps.lbenicio.dev",
       "expectedCodes": [200],
       "timeout": 10000,
-      "headers": { "User-Agent": "Uptimeflare" }
+      "headers": { "User-Agent": "Cloudflare-Status" }
     },
     {
       "id": "helm",
@@ -98,7 +98,7 @@
       "statusPageLink": "https://helm.lbenicio.dev",
       "expectedCodes": [200],
       "timeout": 10000,
-      "headers": { "User-Agent": "Uptimeflare" }
+      "headers": { "User-Agent": "Cloudflare-Status" }
     },
     {
       "id": "legal",
@@ -111,7 +111,7 @@
       "statusPageLink": "https://legal.lbenicio.dev",
       "expectedCodes": [200],
       "timeout": 10000,
-      "headers": { "User-Agent": "Uptimeflare" }
+      "headers": { "User-Agent": "Cloudflare-Status" }
     }
   ],
   "notification": null,

@@ -1,5 +1,5 @@
 [package]
-name = "uptimeflare-monitor"
+name = "cloudflare-status-worker"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -1,4 +1,4 @@
-# Uptimeflare Status
+# Cloudflare Status
 
 A public status page and scheduled service monitor based on [UptimeFlare](https://github.com/lyc8503/UptimeFlare). The active application is written in Rust and runs as two Cloudflare Workers backed by one Cloudflare D1 database.
 
@@ -28,8 +28,8 @@ flowchart LR
 
 | Worker | Responsibility | Wrangler config |
 | --- | --- | --- |
-| `uptimeflare` | Serves `/`, `/api/data`, and `/health`. | [`wrangler.jsonc`](wrangler.jsonc) |
-| `uptimeflare_worker` | Performs checks, updates D1, and sends configured notifications. | [`worker/wrangler.toml`](worker/wrangler.toml) |
+| `status` | Serves `/`, `/api/data`, and `/health`. | [`wrangler.jsonc`](wrangler.jsonc) |
+| `status-worker` | Performs checks, updates D1, and sends configured notifications. | [`worker/wrangler.toml`](worker/wrangler.toml) |
 
 Both Workers use the `UPTIMEFLARE_DB` D1 binding. The page Worker serves CSS and JavaScript through its `ASSETS` binding. The old Next.js implementation remains under [`legacy/nextjs`](legacy/nextjs) for migration reference and is not built or deployed.
 
@@ -106,7 +106,7 @@ Use only endpoints and request data intended to be public. Do not put credential
 
 Notifications are disabled in the checked-in configuration. To enable Apprise, set `notification.appriseApiServer` to the public Apprise API endpoint and configure the recipient URL as the monitor Worker secret `APPRISE_RECIPIENT_URL`. The recipient URL may contain credentials and must never be committed or added as a plain Wrangler variable. `gracePeriod` delays the initial down alert; the monitor persists which incidents have already been notified so it can send a recovery alert and avoid duplicate down alerts.
 
-For Cloudflare edge-certificate expiry checks, configure `CLOUDFLARE_API_TOKEN` as a secret on `uptimeflare_worker`. Grant only the Cloudflare zone and certificate read permissions needed for the configured zone. The monitor caches certificate metadata for each zone during a scheduled invocation, so multiple monitors in one zone share the API lookup.
+For Cloudflare edge-certificate expiry checks, configure `CLOUDFLARE_API_TOKEN` as a secret on `status-worker`. Grant only the Cloudflare zone and certificate read permissions needed for the configured zone. The monitor caches certificate metadata for each zone during a scheduled invocation, so multiple monitors in one zone share the API lookup.
 
 Add runtime secrets in the Cloudflare dashboard or with Wrangler, for example:
 
@@ -119,9 +119,9 @@ Secrets belong to the monitor Worker runtime. They are separate from Cloudflare 
 
 ## Cloudflare setup and deployment
 
-The checked-in setup uses a Cloudflare D1 database named `uptimeflare_state` and the custom page domain `status.lbenicio.dev`. Default `workers.dev` and preview URLs are disabled in production and development Wrangler configs. The monitor Worker has no public route.
+The checked-in setup uses the existing Cloudflare D1 database named `uptimeflare_state` and the custom page domain `status.lbenicio.dev`. The database and table names stay unchanged to preserve stored history; the Cloudflare Worker names are `status` and `status-worker`. Default `workers.dev` and preview URLs are disabled in production and development Wrangler configs. The monitor Worker has no public route.
 
-The Terraform file [`deploy.tf`](deploy.tf) provisions the D1 database. It reads `CLOUDFLARE_API_TOKEN` and `TF_VAR_CLOUDFLARE_ACCOUNT_ID` from the local environment; never commit `.tfvars` files or print live token values.
+Create the D1 database named `uptimeflare_state` in the Cloudflare dashboard or with Wrangler before building the Workers. Keep the returned database ID out of committed files; the build helper discovers it from the database name.
 
 ### Cloudflare Workers Builds
 
@@ -129,14 +129,14 @@ Connect this repository to two Cloudflare Workers and set `main` as each Worker'
 
 | Worker | Base directory | Build command | Deploy command |
 | --- | --- | --- | --- |
-| Status page (`uptimeflare`) | `/` | `npm run cf:build` | `npm run cf:deploy:built` |
-| Scheduled monitor (`uptimeflare_worker`) | `/worker` | `npm run cf:build` | `npm run cf:deploy:built` |
+| Status page (`status`) | `/` | `npm run cf:build` | `npm run cf:deploy:built` |
+| Scheduled monitor (`status-worker`) | `/worker` | `npm run cf:build` | `npm run cf:deploy:built` |
 
 The page build discovers the D1 UUID by database name, then compiles the `page` crate with `worker-build`. The monitor build does the same discovery and compiles the `worker` crate. The monitor deploy command applies pending D1 migrations before deployment. Each build needs authenticated Wrangler access that can list the target D1 database; the monitor deployment identity must also be allowed to apply D1 migrations and deploy that Worker.
 
 Cloudflare Workers Builds controls these deployments; GitHub Actions in this repository only runs checks and does not create GitHub Environment deployment records. Disable Preview Builds unless they use isolated D1 resources. Keep `workers_dev` and `preview_urls` disabled so the page is served only on its custom domain.
 
-The Rust build script installs the `wasm32-unknown-unknown` target and `worker-build` 0.9.0 when absent. The builder therefore needs network access to Rust's distribution server and crates.io. See [`CLOUDFLARE_BUILDS.md`](CLOUDFLARE_BUILDS.md) for setup and troubleshooting.
+The Rust build script installs the `wasm32-unknown-unknown` target and `worker-build` 0.9.0 when absent. The builder therefore needs network access to Rust's distribution server and crates.io. Cloudflare Workers Builds setup and troubleshooting are described in this section.
 
 ### Deploying with Wrangler locally
 

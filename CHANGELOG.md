@@ -10,6 +10,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Renamed the application to Cloudflare Status and its Cloudflare Workers to `status` and `status-worker`.
 - Replaced the active Next.js page and TypeScript scheduled monitor with two Rust Cloudflare Workers sharing a Rust state and configuration crate.
 - Kept the D1 status-state JSON shape compatible with the existing database so deployment does not require a data migration.
 - Moved active public monitor and page settings into `config/status.json`.

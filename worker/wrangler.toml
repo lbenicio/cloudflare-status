@@ -1,4 +1,4 @@
-name = "uptimeflare_worker"
+name = "status-worker"
 main = "build/worker/shim.mjs"
 compatibility_date = "2026-11-14"
 workers_dev = false

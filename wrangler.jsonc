@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "main": "page/build/worker/shim.mjs",
-  "name": "uptimeflare",
+  "name": "status",
   "compatibility_date": "2026-11-14",
   "workers_dev": false,
   "preview_urls": false,

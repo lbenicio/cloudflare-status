@@ -6,7 +6,7 @@ Thanks for considering a contribution. Please follow the [Code of Conduct](CODE_
 
 - Keep monitor targets and page content intentional; they can be public.
 - Do not commit API tokens, Apprise recipient URLs, environment files, Terraform state, private endpoints, or credentials in request headers and bodies.
-- Keep Cloudflare credentials in Workers Builds settings or Worker runtime secrets as described in [CLOUDFLARE_BUILDS.md](CLOUDFLARE_BUILDS.md).
+- Keep Cloudflare credentials in Workers Builds settings or Worker runtime secrets as described in the [deployment guide](README.md#cloudflare-setup-and-deployment).
 - Run relevant checks from the repository root:
 
   ```sh
