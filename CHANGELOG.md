@@ -13,6 +13,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Made scheduled monitor failures explicit: the Worker now logs failures and surfaces them as invocation errors instead of silently discarding the handler's `Result`.
 - Switched the scheduled monitor to Cloudflare's Worker-native timer, avoiding the unsupported native `Instant::now()` implementation in WebAssembly.
 - Removed the custom Node.js D1 lookup; each Worker now builds from its own Cloudflare build command and uses the D1 binding configured in Wrangler.
 - Updated Rust Worker deployment commands to let Wrangler bundle the generated modules required by the `worker-build` output.

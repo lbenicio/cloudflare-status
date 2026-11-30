@@ -1,5 +1,3 @@
-#![allow(unused_must_use)]
-
 use futures_util::future::{select, Either};
 use futures_util::FutureExt;
 use serde::{Deserialize, Serialize};
@@ -87,9 +85,15 @@ struct ApprisePayload<'a> {
     format: &'static str,
 }
 
-#[allow(unused_must_use)]
 #[event(scheduled)]
-pub async fn scheduled(_event: ScheduledEvent, env: Env, _context: ScheduleContext) -> Result<()> {
+pub async fn scheduled(_event: ScheduledEvent, env: Env, _context: ScheduleContext) {
+    if let Err(error) = run_scheduled_check(env).await {
+        console_error!("scheduled monitor failed: {}", error);
+        panic!("scheduled monitor failed");
+    }
+}
+
+async fn run_scheduled_check(env: Env) -> Result<()> {
     let config: Config = serde_json::from_str(CONFIG_JSON)
         .map_err(|error| worker::Error::RustError(format!("invalid status config: {error}")))?;
     let location = worker_location().await.unwrap_or_else(|| "UNK".to_string());
