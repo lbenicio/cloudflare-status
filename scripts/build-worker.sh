@@ -10,4 +10,4 @@ else
   worker_dir="$repo_root/worker"
 fi
 
-bash "$repo_root/scripts/build-rust-worker.sh" "$worker_dir"
+bash "$repo_root/scripts/build-base.sh" "$worker_dir"
