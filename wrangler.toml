@@ -17,7 +17,7 @@ head_sampling_rate = 1
 persist = true
 
 [build]
-command = "bash scripts/build-page-worker.sh"
+command = "bash scripts/build.sh"
 watch_dir = ["page", "crates/status-core", "config", "scripts"]
 
 [assets]
