@@ -1,4 +1,5 @@
-use super::*;
+use super::{escape_into, CertificateStatus, LatencyRecord};
+use std::fmt::Write as _;
 
 pub(super) fn render_latency(html: &mut String, records: &[LatencyRecord]) {
     html.push_str("<div class=\"latency-heading\"><span>Response time</span><span>Recent 12 hours</span></div>");

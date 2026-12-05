@@ -1,4 +1,4 @@
-use super::*;
+use super::{escape_into, Incident, DAY};
 
 pub(super) fn uptime_percent(incidents: &[Incident], now: i64) -> Option<f64> {
     let first = incidents.first()?.start.first().copied()?;

@@ -8,7 +8,12 @@ use history::overlap;
 use history::{format_relative_time, render_history, uptime_percent};
 use html::{escape_into, safe_link};
 
-use super::*;
+use status_core::{
+    CertificateStatus, Config, Incident, LatencyRecord, MonitorConfig, MonitorState,
+};
+use std::fmt::Write as _;
+
+const DAY: i64 = 86_400;
 
 pub(super) fn render_page(config: &Config, state: Option<&MonitorState>, now: i64) -> String {
     let title = config.page.title.as_deref().unwrap_or("Service status");
@@ -261,9 +266,14 @@ fn incident_list<'a>(state: Option<&'a MonitorState>, monitor_id: &str) -> &'a [
 mod tests {
     use super::*;
 
+    fn load_test_config() -> Config {
+        serde_json::from_str(include_str!("../../../config/status.json"))
+            .expect("checked-in status config should be valid")
+    }
+
     #[test]
     fn public_configuration_is_valid_and_contains_expected_monitors() {
-        let config = load_config();
+        let config = load_test_config();
         assert_eq!(config.monitors.len(), 8);
         assert_eq!(config.page.title.as_deref(), Some("lbenicio status page"));
         assert!(config.notification.is_none());
@@ -280,7 +290,7 @@ mod tests {
 
     #[test]
     fn page_contains_status_routes_and_configured_service_names() {
-        let config = load_config();
+        let config = load_test_config();
         let state = MonitorState::initial();
         let html = render_page(&config, Some(&state), 100);
         assert!(html.contains("About me"));

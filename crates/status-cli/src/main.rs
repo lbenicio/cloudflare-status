@@ -1,6 +1,6 @@
-mod args;
+mod cli;
 
-use args::{parse_command, CliCommand};
+use cli::{parse_command, CliCommand};
 use std::env;
 use std::process::ExitCode;
 

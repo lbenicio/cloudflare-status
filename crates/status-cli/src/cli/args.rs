@@ -1,10 +1,10 @@
 #[derive(Debug, PartialEq, Eq)]
-pub(super) enum CliCommand {
+pub(crate) enum CliCommand {
     Help,
     Version,
 }
 
-pub(super) fn parse_command(args: &[String]) -> Result<CliCommand, String> {
+pub(crate) fn parse_command(args: &[String]) -> Result<CliCommand, String> {
     match args {
         [command] if command == "help" || command == "--help" || command == "-h" => {
             Ok(CliCommand::Help)

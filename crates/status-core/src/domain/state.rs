@@ -2,7 +2,7 @@ use crate::{Config, MonitorConfig};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-pub(super) const NINETY_DAYS: i64 = 90 * 24 * 60 * 60;
+pub(crate) const NINETY_DAYS: i64 = 90 * 24 * 60 * 60;
 const TWELVE_HOURS: i64 = 12 * 60 * 60;
 
 #[derive(Clone, Debug, Deserialize, Serialize)]

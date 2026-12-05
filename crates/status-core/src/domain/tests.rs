@@ -1,5 +1,5 @@
 use super::*;
-use crate::state::NINETY_DAYS;
+use crate::domain::state::NINETY_DAYS;
 use std::collections::BTreeMap;
 
 fn monitor() -> MonitorConfig {

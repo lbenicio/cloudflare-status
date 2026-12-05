@@ -12,7 +12,7 @@ struct StateRow {
     state_json: String,
 }
 
-pub(super) async fn read_state(db: &worker::D1Database) -> Result<MonitorState> {
+pub(crate) async fn read_state(db: &worker::D1Database) -> Result<MonitorState> {
     let row = db
         .prepare("SELECT state_json FROM status WHERE id = ?1")
         .bind(&[JsValue::from_f64(STATE_ROW_ID)])?
@@ -25,7 +25,7 @@ pub(super) async fn read_state(db: &worker::D1Database) -> Result<MonitorState> 
     }
 }
 
-pub(super) async fn write_state(db: &worker::D1Database, state: &MonitorState) -> Result<()> {
+pub(crate) async fn write_state(db: &worker::D1Database, state: &MonitorState) -> Result<()> {
     let serialized = serde_json::to_string(state)
         .map_err(|error| worker::Error::RustError(format!("could not serialize state: {error}")))?;
     let mut last_error = None;

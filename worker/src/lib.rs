@@ -1,89 +1,23 @@
+#[cfg(test)]
 use status_core::Config;
-use worker::{console_error, console_log, event, Env, Result, ScheduleContext, ScheduledEvent};
+use worker::{console_error, event, Env, ScheduleContext, ScheduledEvent};
 
-mod certificates;
-mod monitoring;
-mod notifications;
-mod storage;
-mod time;
+mod adapters;
+mod application;
 
 #[cfg(test)]
-use certificates::{host_matches, parse_rfc3339_ms_for_tests, url_encode};
+use adapters::cloudflare::certificates::{host_matches, parse_rfc3339_ms_for_tests, url_encode};
 #[cfg(test)]
-use monitoring::{is_http_method, parse_host_port};
+use adapters::cloudflare::monitoring::{is_http_method, parse_host_port};
 
 const CONFIG_JSON: &str = include_str!("../../config/status.json");
 
 #[event(scheduled)]
 pub async fn scheduled(_event: ScheduledEvent, env: Env, _context: ScheduleContext) {
-    if let Err(error) = run_scheduled_check(env).await {
+    if let Err(error) = application::scheduled::run_scheduled_check(env).await {
         console_error!("scheduled monitor failed: {}", error);
         panic!("scheduled monitor failed");
     }
-}
-
-async fn run_scheduled_check(env: Env) -> Result<()> {
-    let config: Config = serde_json::from_str(CONFIG_JSON)
-        .map_err(|error| worker::Error::RustError(format!("invalid status config: {error}")))?;
-    let location = crate::notifications::worker_location()
-        .await
-        .unwrap_or_else(|| "UNK".to_string());
-    let now = crate::time::now_seconds();
-    let db = env.d1("DB")?;
-    let mut state = crate::storage::read_state(&db).await?;
-    let had_state = state.last_update > 0;
-    let monitors_missing_data = config.monitors.iter().any(|monitor| {
-        !state.incident.contains_key(&monitor.id)
-            || !state.latency.contains_key(&monitor.id)
-            || (monitor.certificate_expiry_warning_days.is_some()
-                && !state.certificates.contains_key(&monitor.id))
-    });
-    state.overall_up = 0;
-    state.overall_down = 0;
-    let mut status_changed = false;
-    let mut notification_state_changed = false;
-    let mut certificate_cache = std::collections::BTreeMap::new();
-
-    for monitor in &config.monitors {
-        let result = crate::monitoring::check_monitor(monitor, &env, &mut certificate_cache).await;
-        if result.up {
-            state.overall_up += 1;
-        } else {
-            state.overall_down += 1;
-        }
-
-        let changed = state.apply_result(monitor, result.clone(), &location, now);
-        status_changed |= changed;
-        notification_state_changed |= crate::notifications::notify_if_configured(
-            &config, monitor, &result, &mut state, &env, now,
-        )
-        .await;
-        console_log!(
-            "monitor check complete: id={}, up={}, latency_ms={}",
-            monitor.id,
-            result.up,
-            result.ping
-        );
-    }
-
-    let cooldown = config.state_write_cooldown_minutes.max(0) * 60 - 10;
-    let should_write = status_changed
-        || notification_state_changed
-        || monitors_missing_data
-        || !had_state
-        || now - state.last_update >= cooldown.max(0);
-    if should_write {
-        state.last_update = now;
-        crate::storage::write_state(&db, &state).await?;
-    }
-    console_log!(
-        "scheduled check finished: colo={}, up={}, down={}, wrote_state={}",
-        location,
-        state.overall_up,
-        state.overall_down,
-        should_write
-    );
-    Ok(())
 }
 
 #[cfg(test)]

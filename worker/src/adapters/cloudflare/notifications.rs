@@ -16,7 +16,7 @@ struct ApprisePayload<'a> {
     format: &'static str,
 }
 
-pub(super) async fn worker_location() -> Option<String> {
+pub(crate) async fn worker_location() -> Option<String> {
     let mut response = Fetch::Url("https://cloudflare.com/cdn-cgi/trace".parse().ok()?)
         .send()
         .await
@@ -26,7 +26,7 @@ pub(super) async fn worker_location() -> Option<String> {
         .find_map(|line| line.strip_prefix("colo=").map(str::to_string))
 }
 
-pub(super) async fn notify_if_configured(
+pub(crate) async fn notify_if_configured(
     config: &Config,
     monitor: &MonitorConfig,
     result: &MonitorResult,

@@ -55,12 +55,12 @@ struct EdgeCertificate {
 }
 
 #[derive(Clone)]
-pub(super) struct ActiveCertificate {
+pub(crate) struct ActiveCertificate {
     hosts: Vec<String>,
     expires_at_ms: i64,
 }
 
-pub(super) async fn check_edge_certificate(
+pub(crate) async fn check_edge_certificate(
     monitor: &MonitorConfig,
     env: &Env,
     certificate_cache: &mut std::collections::BTreeMap<
@@ -68,7 +68,7 @@ pub(super) async fn check_edge_certificate(
         std::result::Result<Vec<ActiveCertificate>, String>,
     >,
 ) -> CertificateCheck {
-    let checked_at = crate::time::now_seconds();
+    let checked_at = crate::adapters::cloudflare::time::now_seconds();
     let unavailable = |message: String| CertificateCheck {
         status: CertificateStatus::Unavailable,
         checked_at,
@@ -119,9 +119,10 @@ pub(super) async fn check_edge_certificate(
     {
         Some(expires_at_ms) => {
             let expires_at = expires_at_ms / 1000;
-            let days_remaining = ((expires_at_ms - crate::time::now_millis() as i64) as f64
-                / (24.0 * 60.0 * 60.0 * 1000.0))
-                .ceil() as i64;
+            let days_remaining =
+                ((expires_at_ms - crate::adapters::cloudflare::time::now_millis() as i64) as f64
+                    / (24.0 * 60.0 * 60.0 * 1000.0))
+                    .ceil() as i64;
             let warning_days = monitor.certificate_expiry_warning_days.unwrap_or(30).max(0);
             let status = if days_remaining <= warning_days {
                 CertificateStatus::Warning
@@ -267,7 +268,7 @@ fn api_error(errors: &[ApiError], fallback: &str) -> String {
     }
 }
 
-pub(super) fn host_matches(pattern: &str, hostname: &str) -> bool {
+pub(crate) fn host_matches(pattern: &str, hostname: &str) -> bool {
     if pattern == hostname {
         return true;
     }
@@ -277,13 +278,13 @@ pub(super) fn host_matches(pattern: &str, hostname: &str) -> bool {
         .unwrap_or(false)
 }
 
-pub(super) fn parse_rfc3339_ms(value: &str) -> Option<i64> {
+pub(crate) fn parse_rfc3339_ms(value: &str) -> Option<i64> {
     let date = worker::Date::new(worker::DateInit::String(value.to_string()));
     let timestamp = date.as_millis() as i64;
     (timestamp > 0).then_some(timestamp)
 }
 
-pub(super) fn url_encode(value: &str) -> String {
+pub(crate) fn url_encode(value: &str) -> String {
     value
         .bytes()
         .map(|byte| {
@@ -297,7 +298,7 @@ pub(super) fn url_encode(value: &str) -> String {
 }
 
 #[cfg(test)]
-pub(super) fn parse_rfc3339_ms_for_tests(value: &str) -> Option<i64> {
+pub(crate) fn parse_rfc3339_ms_for_tests(value: &str) -> Option<i64> {
     let digits: String = value
         .chars()
         .filter(|character| character.is_ascii_digit())

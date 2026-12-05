@@ -1,4 +1,4 @@
-use crate::time::{elapsed_millis, now_millis};
+use crate::adapters::cloudflare::time::{elapsed_millis, now_millis};
 use futures_util::future::{select, Either};
 use futures_util::FutureExt;
 use status_core::{CertificateStatus, MonitorConfig, MonitorResult};
@@ -9,12 +9,15 @@ use worker::{
     SecureTransport, Socket,
 };
 
-pub(super) async fn check_monitor(
+pub(crate) async fn check_monitor(
     monitor: &MonitorConfig,
     env: &Env,
     certificate_cache: &mut std::collections::BTreeMap<
         String,
-        std::result::Result<Vec<crate::certificates::ActiveCertificate>, String>,
+        std::result::Result<
+            Vec<crate::adapters::cloudflare::certificates::ActiveCertificate>,
+            String,
+        >,
     >,
 ) -> MonitorResult {
     let mut result = match monitor.method.as_str() {
@@ -25,8 +28,12 @@ pub(super) async fn check_monitor(
     };
 
     if monitor.certificate_expiry_warning_days.is_some() {
-        let certificate =
-            crate::certificates::check_edge_certificate(monitor, env, certificate_cache).await;
+        let certificate = crate::adapters::cloudflare::certificates::check_edge_certificate(
+            monitor,
+            env,
+            certificate_cache,
+        )
+        .await;
         if monitor.method == "SSL_CERT" {
             result.up = certificate.status == CertificateStatus::Valid
                 || certificate.status == CertificateStatus::Warning;
@@ -37,14 +44,14 @@ pub(super) async fn check_monitor(
     result
 }
 
-pub(super) fn is_http_method(method: &str) -> bool {
+pub(crate) fn is_http_method(method: &str) -> bool {
     matches!(
         method,
         "GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE" | "OPTIONS"
     )
 }
 
-pub(super) async fn check_http(monitor: &MonitorConfig) -> MonitorResult {
+pub(crate) async fn check_http(monitor: &MonitorConfig) -> MonitorResult {
     let started = now_millis();
     let headers = Headers::new();
     for (name, value) in &monitor.headers {
@@ -128,7 +135,7 @@ pub(super) async fn check_http(monitor: &MonitorConfig) -> MonitorResult {
     MonitorResult::up(ping)
 }
 
-pub(super) async fn check_tcp(monitor: &MonitorConfig) -> MonitorResult {
+pub(crate) async fn check_tcp(monitor: &MonitorConfig) -> MonitorResult {
     let (host, port) = match parse_host_port(&monitor.target) {
         Some(result) => result,
         None => return MonitorResult::down(0, "TCP target must be a hostname and port"),
@@ -164,7 +171,7 @@ pub(super) async fn check_tcp(monitor: &MonitorConfig) -> MonitorResult {
     }
 }
 
-pub(super) fn parse_host_port(target: &str) -> Option<(String, u16)> {
+pub(crate) fn parse_host_port(target: &str) -> Option<(String, u16)> {
     let (host, port) = if let Some(without_brackets) = target.strip_prefix('[') {
         let (host, remainder) = without_brackets.split_once(']')?;
         let port = remainder.strip_prefix(':')?.parse::<u16>().ok()?;
