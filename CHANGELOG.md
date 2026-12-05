@@ -8,6 +8,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Add lightweight health endpoints to both status Workers.
+- Monitor public web and API services through their `/health/ping` endpoints.
 - Added the Rust `status-cli` version command, with `version` and `--version` aliases, plus a `make version` target.
 - Added Make targets to build both Workers, start each Worker locally, and initialize the monitor's local D1 database.
 

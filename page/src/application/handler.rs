@@ -28,6 +28,19 @@ pub(crate) async fn handle(request: Request, env: Env) -> Result<Response> {
 
     match path.as_str() {
         "/health" => health(&env).await,
+        "/health/ping" => response(
+            r#"{"service":"status","status":"ok"}"#,
+            200,
+            "application/json; charset=utf-8",
+        ),
+        "/health/version" => response(
+            &format!(
+                r#"{{"service":"status","version":"{}"}}"#,
+                env!("CARGO_PKG_VERSION")
+            ),
+            200,
+            "application/json; charset=utf-8",
+        ),
         "/api/data" => api_data(&env).await,
         "/" => match load_state(&env).await {
             Ok(state) => {

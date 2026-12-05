@@ -1,6 +1,9 @@
 #[cfg(test)]
 use status_core::Config;
-use worker::{console_error, event, Env, ScheduleContext, ScheduledEvent};
+use worker::{
+    console_error, event, Context, Env, Headers, Method, Request, Response, Result,
+    ScheduleContext, ScheduledEvent,
+};
 
 mod adapters;
 mod application;
@@ -20,6 +23,44 @@ pub async fn scheduled(_event: ScheduledEvent, env: Env, _context: ScheduleConte
     }
 }
 
+#[event(fetch)]
+pub async fn fetch(request: Request, _env: Env, _context: Context) -> Result<Response> {
+    if request.method() != Method::Get && request.method() != Method::Head {
+        return health_response(&request, "{\"error\":\"Method not allowed\"}", 405);
+    }
+
+    let (body, status) = match request.path().as_str() {
+        "/health" | "/health/ping" => (
+            "{\"service\":\"status-worker\",\"status\":\"ok\"}".to_owned(),
+            200,
+        ),
+        "/health/version" => (
+            format!(
+                "{{\"service\":\"status-worker\",\"version\":\"{}\"}}",
+                env!("CARGO_PKG_VERSION")
+            ),
+            200,
+        ),
+        _ => ("{\"error\":\"Not found\"}".to_owned(), 404),
+    };
+    health_response(&request, &body, status)
+}
+
+fn health_response(request: &Request, body: &str, status: u16) -> Result<Response> {
+    let headers = Headers::new();
+    headers.set("Content-Type", "application/json; charset=utf-8")?;
+    headers.set("Cache-Control", "no-store, max-age=0")?;
+    headers.set("X-Content-Type-Options", "nosniff")?;
+    let response = Response::builder()
+        .with_status(status)
+        .with_headers(headers);
+    if request.method() == Method::Head {
+        Ok(response.empty())
+    } else {
+        Ok(response.fixed(body.as_bytes().to_vec()))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -27,7 +68,7 @@ mod tests {
     #[test]
     fn checked_in_monitor_config_has_no_notifications_or_secrets() {
         let config: Config = serde_json::from_str(CONFIG_JSON).unwrap();
-        assert_eq!(config.monitors.len(), 8);
+        assert_eq!(config.monitors.len(), 11);
         assert!(config.notification.is_none());
         let serialized = serde_json::to_string(&config).unwrap();
         assert!(!serialized.contains("APPRISE_RECIPIENT_URL"));

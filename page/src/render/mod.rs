@@ -274,7 +274,7 @@ mod tests {
     #[test]
     fn public_configuration_is_valid_and_contains_expected_monitors() {
         let config = load_test_config();
-        assert_eq!(config.monitors.len(), 8);
+        assert_eq!(config.monitors.len(), 11);
         assert_eq!(config.page.title.as_deref(), Some("lbenicio status page"));
         assert!(config.notification.is_none());
     }
