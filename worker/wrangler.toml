@@ -1,4 +1,5 @@
 name = "status-worker"
+# Cloudflare Workers Builds deploy command (root directory /worker): bash ../scripts/deploy-worker.sh
 main = "build/worker/shim.mjs"
 compatibility_date = "2026-11-14"
 compatibility_flags = ["global_fetch_strictly_public"]

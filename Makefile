@@ -72,9 +72,8 @@ migrate-remote: ## Apply monitor migrations to remote D1
 init-local-db: migrate-local ## Compatibility alias for local migration initialization
 
 deploy: build-workers ## Migrate and deploy both Cloudflare Workers
-	cd worker && $(WRANGLER) d1 migrations apply status --remote --config wrangler.toml
-	$(WRANGLER) deploy --config wrangler.toml
-	cd worker && $(WRANGLER) deploy --config wrangler.toml
+	bash scripts/deploy-worker.sh
+	bash scripts/deploy.sh
 
 clean: ## Remove generated Worker builds, local state, and Rust targets
 	rm -rf page/build worker/build .wrangler

@@ -1,4 +1,5 @@
 name = "status"
+# Cloudflare Workers Builds deploy command: bash scripts/deploy.sh
 main = "page/build/worker/shim.mjs"
 compatibility_date = "2026-11-14"
 workers_dev = false
