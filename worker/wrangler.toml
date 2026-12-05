@@ -9,6 +9,9 @@ preview_urls = false
 command = "bash ../scripts/build-worker.sh"
 watch_dir = ["src", "../crates/status-core", "../config", "../scripts"]
 
+[observability]
+enabled = true
+
 [observability.logs]
 enabled = true
 head_sampling_rate = 1
@@ -17,7 +20,7 @@ persist = true
 
 [observability.traces]
 enabled = false
-head_sampling_rate = 1
+head_sampling_rate = 0.1
 persist = true
 
 [[d1_databases]]

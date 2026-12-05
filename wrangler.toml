@@ -5,6 +5,9 @@ workers_dev = false
 preview_urls = false
 routes = [{ pattern = "status.lbenicio.dev", custom_domain = true }]
 
+[observability]
+enabled = true
+
 [observability.logs]
 enabled = true
 head_sampling_rate = 1
@@ -13,7 +16,7 @@ persist = true
 
 [observability.traces]
 enabled = false
-head_sampling_rate = 1
+head_sampling_rate = 0.1
 persist = true
 
 [build]
