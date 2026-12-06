@@ -117,7 +117,7 @@
       "id": "homebrew",
       "name": "Homebrew repository",
       "method": "GET",
-      "target": "https://homebrew.lbenicio.dev/health/ping",
+      "target": "https://brew.lbenicio.dev/health/ping",
       "certificateExpiryWarningDays": 30,
       "certificateZoneName": "lbenicio.dev",
       "tooltip": "Homebrew application repository and download service",
